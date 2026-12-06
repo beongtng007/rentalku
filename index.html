@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RENTALKU - Prototype</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6fb;--card:#fff;--text:#1a2238;--muted:#6b7491;--line:#e3e7f1;--pri:#1e5eff;--pri-t:#fff;--acc:#ff7a1a;--ok:#12a150;--bad:#d93025;--soft:#e8efff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1424;--card:#192038;--text:#eef1fb;--muted:#9aa4c4;--line:#2a3354;--soft:#1f2c55}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px}
+button,input,select{font:inherit;color:inherit}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:76px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.top b{font-size:19px;letter-spacing:.5px}.top span{margin-left:auto;font-size:12px;opacity:.85}
+.back{background:none;border:0;color:#fff;font-size:20px;padding:0 4px;cursor:pointer}
+.pad{padding:14px 16px}
+.hero{background:linear-gradient(135deg,var(--pri),#5b8dff);color:#fff;padding:20px 16px 56px}
+.hero h1{margin:0 0 6px;font-size:22px}.hero p{margin:0;opacity:.9}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.float{margin:-40px 16px 0;position:relative;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--pri);color:var(--pri-t);font-weight:600;cursor:pointer;width:100%;margin-top:10px}
+.btn.s{width:auto;margin:0;padding:7px 11px;font-size:13px}.btn.o{background:var(--acc)}.btn.g{background:var(--soft);color:var(--pri)}.btn.r{background:var(--bad);color:#fff}
+h2{font-size:17px;margin:18px 0 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;padding:7px 13px;border-radius:99px;background:var(--card);border:1px solid var(--line);cursor:pointer;font-size:13px}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
+.img{height:100px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:48px}
+.cb{padding:10px}.cb small{color:var(--muted)}.cb h3{margin:2px 0 6px;font-size:14px;line-height:1.25}
+.price{color:var(--acc);font-weight:700}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--pri)}
+.tag.bad{background:#fde7e5;color:var(--bad)}.tag.ok{background:#dff5e8;color:var(--ok)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;max-width:520px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+.nav button{flex:1;background:none;border:0;padding:10px 0;font-size:12px;color:var(--muted);cursor:pointer}
+.nav button.on{color:var(--pri);font-weight:700}.nav i{display:block;font-style:normal;font-size:20px}
+.det .img{height:190px;font-size:90px}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)}
+.warn{background:#fff4e5;color:#8a4b00;border-radius:10px;padding:10px;font-size:13px;margin:10px 0}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .warn{background:#3a2a10;color:#ffcf99}.tag.bad{background:#4a1d1a}.tag.ok{background:#14382a}}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}.tabs .chip{flex:none}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .em{font-size:28px}.item .g1{flex:1;min-width:0}.item .g1 b{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px;max-height:88vh;overflow:auto}
+.empty{text-align:center;color:var(--muted);padding:30px 0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const { useState, useMemo, useEffect } = React;
+const html = htm.bind(React.createElement);
+
+/* ---- KONEKSI SUPABASE (Tahap 1: hanya MEMBACA data publik) ----
+   Publishable key memang aman di frontend (dijaga RLS).
+   JANGAN PERNAH isi key 'secret' atau 'service_role' di sini. */
+const SUPABASE_URL = 'https://qpgytjjdoncjztjxpnvz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Snehioz0sXTrzfqEcooQYQ_BBXkakLh';
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } }) : null;
+
+/* Penerjemah: baris database -> bentuk data yang dipakai komponen.
+   Daftar nama kolom di bawah adalah dugaan; yang pertama ditemukan dipakai. */
+const pick = (r, keys, d = '') => { for (const k of keys) if (r[k] !== undefined && r[k] !== null) return r[k]; return d; };
+const byName = (a, b) => String(a.name).localeCompare(String(b.name), 'id');
+const mapCategory = r => ({ id: String(r.id), name: pick(r, ['name', 'title', 'nama']), icon: pick(r, ['icon', 'emoji'], '📦') });
+const mapProduct = r => ({ id: String(r.id), name: pick(r, ['name', 'title', 'nama']), categoryId: String(pick(r, ['category_id'], '')),
+  brand: pick(r, ['brand', 'merek']), price: Number(pick(r, ['price_per_day', 'daily_price', 'price', 'rental_price'], 0)),
+  stock: Number(pick(r, ['stock', 'stock_qty', 'quantity'], 0)), icon: pick(r, ['icon', 'emoji'], '📦'),
+  image: pick(r, ['image_url', 'image', 'photo_url', 'thumbnail_url']), desc: pick(r, ['description', 'desc']) });
+
+/* =========================================================
+   1) DATA CONTOH  (nanti: pindah ke tabel Supabase)
+   Tabel: categories, products, orders
+   ========================================================= */
+const SEED_CATEGORIES = [
+  { id: 'c1', name: 'Kamera', icon: '📷' },
+  { id: 'c2', name: 'Lensa', icon: '🔭' },
+  { id: 'c3', name: 'Drone', icon: '🚁' },
+  { id: 'c4', name: 'Lighting', icon: '💡' },
+  { id: 'c5', name: 'Camping', icon: '⛺' },
+];
+const SEED_PRODUCTS = [
+  { id: 'p1', name: 'Sony A7 III Body', categoryId: 'c1', brand: 'Sony', price: 350000, stock: 3, icon: '📷', desc: 'Kamera mirrorless full-frame 24MP. Cocok untuk foto dan video.' },
+  { id: 'p2', name: 'Canon EOS R6', categoryId: 'c1', brand: 'Canon', price: 400000, stock: 2, icon: '📸', desc: 'Mirrorless 20MP dengan autofokus cepat dan stabilizer.' },
+  { id: 'p3', name: 'Lensa Sigma 24-70mm f/2.8', categoryId: 'c2', brand: 'Sigma', price: 150000, stock: 4, icon: '🔭', desc: 'Lensa zoom standar bukaan besar untuk event dan portrait.' },
+  { id: 'p4', name: 'DJI Mini 3 Pro', categoryId: 'c3', brand: 'DJI', price: 300000, stock: 1, icon: '🚁', desc: 'Drone ringan 4K dengan sensor obstacle.' },
+  { id: 'p5', name: 'Godox SL60W', categoryId: 'c4', brand: 'Godox', price: 75000, stock: 0, icon: '💡', desc: 'Lampu video LED 60 watt, termasuk softbox.' },
+  { id: 'p6', name: 'Tenda Dome 4 Orang', categoryId: 'c5', brand: 'Eiger', price: 60000, stock: 5, icon: '⛺', desc: 'Tenda kapasitas 4 orang, tahan hujan, mudah dipasang.' },
+];
+const SEED_ORDERS = [
+  { id: 'ORD-001', productId: 'p1', customer: 'Contoh Pelanggan A', start: '2026-12-10', end: '2026-12-12', days: 2, total: 700000, status: 'Menunggu', paid: 0 },
+  { id: 'ORD-002', productId: 'p4', customer: 'Contoh Pelanggan B', start: '2026-12-08', end: '2026-12-09', days: 1, total: 300000, status: 'Dikonfirmasi', paid: 300000 },
+];
+const STATUSES = ['Menunggu', 'Dikonfirmasi', 'Berjalan', 'Selesai', 'Dibatalkan'];
+const ACTIVE = ['Menunggu', 'Dikonfirmasi', 'Berjalan'];
+/* Info website milik satu pemilik (nanti: tabel 'settings', hanya 1 baris) */
+const SEED_SETTINGS = { name: 'RENTALKU', tagline: 'Sewa alat, tanpa ribet.', phone: '0812-0000-0000 (contoh)', address: 'Makassar, Sulawesi Selatan (contoh)', logo: '', banner: '' };
+/* Ketersediaan: stok dikurangi pesanan aktif yang tanggalnya bertabrakan; 0 jika tanggal diblokir */
+const overlap = (a1, a2, b1, b2) => a1 <= b2 && b1 <= a2;
+const freeUnits = (p, orders, blocks, s, e) => blocks.some(b => b.productId === p.id && overlap(b.start, b.end, s, e)) ? 0 :
+  Math.max(0, p.stock - orders.filter(o => o.productId === p.id && ACTIVE.includes(o.status) && overlap(o.start, o.end, s, e)).length);
+const Pic = ({ p }) => p.image ? html`<img src=${p.image} style=${{ width: '100%', height: '100%', objectFit: 'cover' }}/>` : p.icon;
+/* Foto dikecilkan dulu. Nanti: upload ke Supabase Storage, simpan alamatnya saja */
+function ImagePicker({ value, onChange, label = 'Foto', max = 600 }) {
+  const pick = e => { const file = e.target.files[0]; if (!file) return; const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); onChange(c.toDataURL('image/jpeg', 0.7)); }; im.src = r.result; }; r.readAsDataURL(file); };
+  return html`<div><label>${label}</label>${value && html`<img src=${value} style=${{ maxWidth: '100%', maxHeight: 110, borderRadius: 8, display: 'block', marginBottom: 6 }}/>`}
+    <input type="file" accept="image/*" onChange=${pick}/>${value && html`<button className="btn s r" style=${{ marginTop: 6 }} onClick=${() => onChange('')}>Hapus foto</button>`}</div>`;
+}
+
+/* =========================================================
+   2) HELPER
+   ========================================================= */
+const rp = n => 'Rp' + new Intl.NumberFormat('id-ID').format(n || 0);
+const iso = d => d.toISOString().slice(0, 10);
+const today = () => iso(new Date());
+const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+const daysBetween = (a, b) => Math.max(1, Math.round((new Date(b) - new Date(a)) / 864e5) + 1);
+const uid = p => p + Math.random().toString(36).slice(2, 7);
+
+/* =========================================================
+   3) LAYER DATA (api)
+   Sekarang: data di memori. Nanti: ganti isi fungsi dengan
+   supabase.from('products').insert(...) dst. Komponen UI tidak perlu diubah.
+   ========================================================= */
+function useRentalApi() {
+  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [dataStatus, setDataStatus] = useState('loading');
+  const [dataError, setDataError] = useState('');
+  const load = async () => {
+    setDataStatus('loading'); setDataError('');
+    try {
+      if (!sb) throw new Error('Library Supabase tidak termuat.');
+      const [c, p] = await Promise.all([
+        sb.from('categories').select('*').eq('is_active', true),
+        sb.from('products').select('*').eq('is_active', true)]);
+      if (c.error || p.error) throw new Error((c.error || p.error).message);
+      setCategories(c.data.map(mapCategory).sort(byName)); setProducts(p.data.map(mapProduct).sort(byName)); setDataStatus('ok');
+    } catch (e) { /* gagal: tampilkan data demo sebagai cadangan */
+      setCategories(SEED_CATEGORIES); setProducts(SEED_PRODUCTS); setDataError(String(e.message || e)); setDataStatus('error');
+    }
+  };
+  useEffect(() => { load(); }, []);
+  const [orders, setOrders] = useState(SEED_ORDERS);
+  const [settings, setSettings] = useState(SEED_SETTINGS);
+  const [blocks, setBlocks] = useState([]);
+  return {
+    categories, products, orders, settings, blocks, dataStatus, dataError, reload: load,
+    saveSettings: s => setSettings(s),
+    addBlock: b => setBlocks(l => [...l, { ...b, id: uid('b') }]),
+    deleteBlock: id => setBlocks(l => l.filter(b => b.id !== id)),
+    setPaid: (id, paid) => setOrders(l => l.map(o => o.id === id ? { ...o, paid: Math.max(0, paid) } : o)),
+    saveProduct: p => setProducts(l => l.some(x => x.id === p.id) ? l.map(x => x.id === p.id ? p : x) : [...l, { ...p, id: uid('p') }]),
+    deleteProduct: id => setProducts(l => l.filter(x => x.id !== id)),
+    addCategory: c => setCategories(l => [...l, { ...c, id: uid('c') }]),
+    deleteCategory: id => setCategories(l => l.filter(x => x.id !== id)),
+    createOrder: o => setOrders(l => [{ ...o, id: 'ORD-' + String(l.length + 1).padStart(3, '0'), status: 'Menunggu', paid: 0 }, ...l]),
+    setOrderStatus: (id, status) => setOrders(l => l.map(o => o.id === id ? { ...o, status } : o)),
+    deleteOrder: id => setOrders(l => l.filter(o => o.id !== id)),
+  };
+}
+
+/* =========================================================
+   4) KOMPONEN UMUM
+   ========================================================= */
+const Top = ({ title, onBack, site }) => html`<div className="top">
+  ${onBack && html`<button className="back" onClick=${onBack}>←</button>`}${site.logo && html`<img src=${site.logo} style=${{ height: 26, borderRadius: 6 }}/>`}<b>${title === 'RENTALKU' ? site.name : title}</b><span>Prototype</span></div>`;
+
+const Nav = ({ page, go }) => html`<div className="nav">
+  ${[['home', '🏠', 'Beranda'], ['catalog', '🛍️', 'Katalog'], ['admin', '⚙️', 'Admin']].map(([k, i, t]) =>
+    html`<button key=${k} className=${page === k ? 'on' : ''} onClick=${() => go(k)}><i>${i}</i>${t}</button>`)}</div>`;
+
+const DateForm = ({ dates, setDates, onSubmit, label }) => html`<div className="box float">
+  <div className="row">
+    <div><label>Tanggal ambil</label><input type="date" min=${today()} value=${dates.start} onChange=${e => setDates({ start: e.target.value, end: e.target.value > dates.end ? e.target.value : dates.end })}/></div>
+    <div><label>Tanggal kembali</label><input type="date" min=${dates.start} value=${dates.end} onChange=${e => setDates({ ...dates, end: e.target.value })}/></div>
+  </div>
+  <div style=${{ fontSize: 13, color: 'var(--muted)', marginTop: 8 }}>Durasi: ${daysBetween(dates.start, dates.end)} hari</div>
+  ${onSubmit && html`<button className="btn o" onClick=${onSubmit}>${label}</button>`}</div>`;
+
+const ProductCard = ({ p, onOpen, free }) => html`<div className="card" onClick=${() => onOpen(p.id)}>
+  <div className="img"><${Pic} p=${p}/></div>
+  <div className="cb"><small>${p.brand}</small><h3>${p.name}</h3>
+    <div className="price">${rp(p.price)}<small>/hari</small></div>
+    <span className=${'tag ' + ((free ?? p.stock) > 0 ? 'ok' : 'bad')}>${(free ?? p.stock) > 0 ? 'Tersedia ' + (free ?? p.stock) : 'Tidak tersedia'}</span></div></div>`;
+
+const Modal = ({ children, onClose }) => html`<div className="modal" onClick=${onClose}><div className="sheet" onClick=${e => e.stopPropagation()}>${children}</div></div>`;
+
+/* =========================================================
+   5) HALAMAN PELANGGAN
+   ========================================================= */
+function Home({ api, dates, setDates, go, open }) {
+  return html`<div>
+    <div className="hero" style=${api.settings.banner ? { backgroundImage: `linear-gradient(rgba(10,30,90,.55),rgba(10,30,90,.55)),url(${api.settings.banner})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}><h1>${api.settings.name}</h1><p>${api.settings.tagline}</p></div>
+    <${DateForm} dates=${dates} setDates=${setDates} onSubmit=${() => go('catalog')} label="Cari alat tersedia"/>
+    <div className="pad">
+      <h2>Kategori</h2>
+      <div className="chips">${api.categories.map(c => html`<div key=${c.id} className="chip" onClick=${() => go('catalog', { cat: c.id })}>${c.icon} ${c.name}</div>`)}</div>
+      <h2>Populer</h2>
+      ${api.products.length ? html`<div className="grid">${api.products.slice(0, 4).map(p => html`<${ProductCard} key=${p.id} p=${p} onOpen=${open}/>`)}</div>` : html`<div className="empty">${api.dataStatus === 'ok' ? 'Belum ada produk.' : ''}</div>`}
+      <h2>Hubungi kami</h2><div className="box">📍 ${api.settings.address}<br/>📞 ${api.settings.phone}</div>
+    </div></div>`;
+}
+
+function Catalog({ api, open, initCat, dates, setDates }) {
+  const [cat, setCat] = useState(initCat || '');
+  const [brand, setBrand] = useState('');
+  const [max, setMax] = useState('');
+  const [q, setQ] = useState('');
+  const brands = [...new Set(api.products.map(p => p.brand))].filter(Boolean);
+  const list = api.products.filter(p => (!cat || p.categoryId === cat) && (!brand || p.brand === brand) && (!max || p.price <= +max) && p.name.toLowerCase().includes(q.toLowerCase()));
+  return html`<div className="pad">
+    <input placeholder="🔍 Cari produk..." value=${q} onChange=${e => setQ(e.target.value)}/>
+    <div className="chips" style=${{ marginTop: 10 }}>
+      <div className=${'chip ' + (!cat ? 'on' : '')} onClick=${() => setCat('')}>Semua</div>
+      ${api.categories.map(c => html`<div key=${c.id} className=${'chip ' + (cat === c.id ? 'on' : '')} onClick=${() => setCat(c.id)}>${c.icon} ${c.name}</div>`)}</div>
+    <div className="row" style=${{ marginTop: 6 }}>
+      <div><label>Merek</label><select value=${brand} onChange=${e => setBrand(e.target.value)}><option value="">Semua merek</option>${brands.map(b => html`<option key=${b}>${b}</option>`)}</select></div>
+      <div><label>Harga maks/hari</label><select value=${max} onChange=${e => setMax(e.target.value)}><option value="">Semua harga</option><option value="100000">≤ Rp100.000</option><option value="200000">≤ Rp200.000</option><option value="350000">≤ Rp350.000</option></select></div></div>
+    <div style=${{ margin: '12px 0 4px', fontSize: 13, color: 'var(--muted)' }}>Sewa ${dates.start} s/d ${dates.end} · ${list.length} produk</div>
+    ${list.length ? html`<div className="grid">${list.map(p => html`<${ProductCard} key=${p.id} p=${p} onOpen=${open} free=${freeUnits(p, api.orders, api.blocks, dates.start, dates.end)}/>`)}</div>` : html`<div className="empty">${api.dataStatus === 'loading' ? '' : api.products.length ? 'Produk tidak ditemukan.' : 'Belum ada produk.'}</div>`}</div>`;
+}
+
+function Detail({ api, id, dates, setDates, back }) {
+  const p = api.products.find(x => x.id === id);
+  const [name, setName] = useState('');
+  const [done, setDone] = useState(null);
+  if (!p) return html`<div className="empty">Produk tidak ada.</div>`;
+  const cat = api.categories.find(c => c.id === p.categoryId);
+  const days = daysBetween(dates.start, dates.end);
+  const free = freeUnits(p, api.orders, api.blocks, dates.start, dates.end);
+  const submit = () => {
+    if (!name.trim()) return;
+    if (free < 1) return;
+    api.createOrder({ productId: p.id, customer: name.trim(), start: dates.start, end: dates.end, days, total: days * p.price });
+    setDone(true); setName('');
+  };
+  return html`<div className="det">
+    <div className="img"><${Pic} p=${p}/></div>
+    <div className="pad">
+      <span className="tag">${cat ? cat.name : 'Tanpa kategori'}</span>
+      <h2 style=${{ margin: '8px 0 2px' }}>${p.name}</h2>
+      <div className="price" style=${{ fontSize: 20 }}>${rp(p.price)} <small style=${{ color: 'var(--muted)' }}>/hari</small></div>
+      <p style=${{ color: 'var(--muted)' }}>${p.desc}</p>
+      <div className="kv"><span>Merek</span><b>${p.brand}</b></div>
+      <div className="kv"><span>Total unit</span><b>${p.stock}</b></div>
+      <div className="kv"><span>Tersedia di tanggal pilihan</span><b style=${{ color: free ? 'var(--ok)' : 'var(--bad)' }}>${free ? free + ' unit' : 'Tidak tersedia'}</b></div>
+      <h2>Tanggal sewa</h2>
+      <div className="box"><div className="row">
+        <div><label>Ambil</label><input type="date" min=${today()} value=${dates.start} onChange=${e => setDates({ start: e.target.value, end: e.target.value > dates.end ? e.target.value : dates.end })}/></div>
+        <div><label>Kembali</label><input type="date" min=${dates.start} value=${dates.end} onChange=${e => setDates({ ...dates, end: e.target.value })}/></div></div>
+        <div className="kv" style=${{ marginTop: 10 }}><span>${days} hari × ${rp(p.price)}</span><b className="price">${rp(days * p.price)}</b></div>
+        <label>Nama (isi nama contoh saja)</label>
+        <input placeholder="Contoh: Budi Demo" value=${name} onChange=${e => setName(e.target.value)}/>
+        <div className="warn">⚠️ Ini prototype. Jangan isi nama, nomor HP, atau data asli. Data hilang saat halaman ditutup.</div>
+        <button className="btn o" disabled=${free < 1} onClick=${submit}>${free < 1 ? 'Tidak tersedia di tanggal ini' : 'Ajukan pesanan (demo)'}</button>
+        ${done && html`<div className="warn" style=${{ background: 'var(--soft)', color: 'var(--pri)' }}>✅ Pesanan demo dibuat. Lihat di Admin → Pesanan.</div>`}
+      </div></div></div>`;
+}
+
+/* =========================================================
+   6) ADMIN
+   PENTING: tombol masuk di bawah hanya DEMO, bukan keamanan.
+   Nanti diganti Supabase Auth + Row Level Security.
+   ========================================================= */
+function Admin({ api }) {
+  const [ok, setOk] = useState(false);
+  const [tab, setTab] = useState('produk');
+  if (!ok) return html`<div className="pad"><div className="box" style=${{ marginTop: 20 }}>
+    <h2 style=${{ marginTop: 0 }}>🔐 Admin RENTALKU</h2>
+    <div className="warn">Hanya <b>satu admin: pemilik</b>. Tombol ini <b>bukan login sungguhan</b>; siapa pun bisa menekannya. Di versi asli, login memakai email + password Supabase Auth, pendaftaran ditutup, dan hanya akun Anda yang diizinkan oleh database.</div>
+    <button className="btn" onClick=${() => setOk(true)}>Masuk Mode Demo Admin</button></div></div>`;
+  return html`<div className="pad">
+    <div className="tabs">${[['produk', 'Produk'], ['kategori', 'Kategori'], ['pesanan', 'Pesanan'], ['jadwal', 'Jadwal'], ['laporan', 'Laporan'], ['situs', 'Situs']].map(([k, t]) =>
+      html`<div key=${k} className=${'chip ' + (tab === k ? 'on' : '')} onClick=${() => setTab(k)}>${t}</div>`)}</div>
+    ${tab === 'produk' && html`<${AdminProducts} api=${api}/>`}
+    ${tab === 'kategori' && html`<${AdminCategories} api=${api}/>`}
+    ${tab === 'pesanan' && html`<${AdminOrders} api=${api}/>`}
+    ${tab === 'jadwal' && html`<${AdminSchedule} api=${api}/>`}
+    ${tab === 'laporan' && html`<${AdminReport} api=${api}/>`}
+    ${tab === 'situs' && html`<${AdminSite} api=${api}/>`}
+    <button className="btn g" onClick=${() => setOk(false)}>Keluar</button></div>`;
+}
+
+function AdminProducts({ api }) {
+  const [f, setF] = useState(null);
+  const blank = { image: '', name: '', categoryId: api.categories[0]?.id || '', brand: '', price: 100000, stock: 1, icon: '📦', desc: '' };
+  const set = (k, v) => setF({ ...f, [k]: v });
+  const save = () => { if (!f.name.trim()) return; api.saveProduct({ ...f, price: +f.price, stock: +f.stock }); setF(null); };
+  return html`<div>
+    <button className="btn" style=${{ marginTop: 0 }} onClick=${() => setF(blank)}>+ Tambah produk</button>
+    ${api.products.map(p => html`<div className="item" key=${p.id}>
+      <div className="em">${p.icon}</div>
+      <div className="g1"><b>${p.name}</b><small>${rp(p.price)}/hari · stok ${p.stock}</small></div>
+      <button className="btn s g" onClick=${() => setF(p)}>Edit</button>
+      <button className="btn s r" onClick=${() => confirm('Hapus produk ini?') && api.deleteProduct(p.id)}>🗑</button></div>`)}
+    ${f && html`<${Modal} onClose=${() => setF(null)}>
+      <h2 style=${{ marginTop: 0 }}>${f.id ? 'Edit produk' : 'Produk baru'}</h2>
+      <${ImagePicker} value=${f.image} onChange=${v => set('image', v)}/>
+      <label>Nama produk</label><input value=${f.name} onChange=${e => set('name', e.target.value)}/>
+      <label>Kategori</label><select value=${f.categoryId} onChange=${e => set('categoryId', e.target.value)}>${api.categories.map(c => html`<option key=${c.id} value=${c.id}>${c.name}</option>`)}</select>
+      <div className="row"><div><label>Merek</label><input value=${f.brand} onChange=${e => set('brand', e.target.value)}/></div>
+        <div><label>Ikon (emoji)</label><input value=${f.icon} onChange=${e => set('icon', e.target.value)}/></div></div>
+      <div className="row"><div><label>Harga/hari (Rp)</label><input type="number" min="0" value=${f.price} onChange=${e => set('price', e.target.value)}/></div>
+        <div><label>Stok</label><input type="number" min="0" value=${f.stock} onChange=${e => set('stock', e.target.value)}/></div></div>
+      <label>Deskripsi</label><input value=${f.desc} onChange=${e => set('desc', e.target.value)}/>
+      <button className="btn" onClick=${save}>Simpan</button><//>`}</div>`;
+}
+
+function AdminCategories({ api }) {
+  const [name, setName] = useState(''); const [icon, setIcon] = useState('📦');
+  const add = () => { if (!name.trim()) return; api.addCategory({ name: name.trim(), icon }); setName(''); };
+  const del = c => api.products.some(p => p.categoryId === c.id) ? alert('Kategori masih dipakai produk. Pindahkan atau hapus produknya dulu.') : api.deleteCategory(c.id);
+  return html`<div>
+    <div className="box"><div className="row"><div><label>Nama kategori</label><input value=${name} placeholder="mis. Audio" onChange=${e => setName(e.target.value)}/></div>
+      <div style=${{ flex: '0 0 80px' }}><label>Ikon</label><input value=${icon} onChange=${e => setIcon(e.target.value)}/></div></div>
+      <button className="btn" onClick=${add}>+ Buat kategori</button></div>
+    ${api.categories.map(c => html`<div className="item" key=${c.id}><div className="em">${c.icon}</div><div className="g1"><b>${c.name}</b><small>${api.products.filter(p => p.categoryId === c.id).length} produk</small></div>
+      <button className="btn s r" onClick=${() => del(c)}>🗑</button></div>`)}</div>`;
+}
+
+function AdminOrders({ api }) {
+  if (!api.orders.length) return html`<div className="empty">Belum ada pesanan.</div>`;
+  return html`<div>${api.orders.map(o => {
+    const p = api.products.find(x => x.id === o.productId);
+    return html`<div className="box" key=${o.id} style=${{ marginBottom: 10 }}>
+      <div className="kv" style=${{ border: 0 }}><b>${o.id}</b><span className="tag">${o.status}</span></div>
+      <div>${p ? p.icon + ' ' + p.name : 'Produk dihapus'}</div>
+      <small style=${{ color: 'var(--muted)' }}>${o.customer} · ${o.start} s/d ${o.end} (${o.days} hari)</small>
+      <div className="price">${rp(o.total)}</div>
+      <div className="row" style=${{ alignItems: 'end' }}><div><label>Dibayar (Rp)</label><input type="number" min="0" value=${o.paid} onChange=${e => api.setPaid(o.id, +e.target.value)}/></div>
+        <div style=${{ flex: '0 0 auto' }}><span className=${'tag ' + (o.paid >= o.total ? 'ok' : 'bad')}>${o.paid >= o.total ? 'Lunas' : o.paid > 0 ? 'Belum lunas' : 'Belum bayar'}</span></div></div>
+      <div className="row" style=${{ marginTop: 8 }}>
+        <select value=${o.status} onChange=${e => api.setOrderStatus(o.id, e.target.value)}>${STATUSES.map(s => html`<option key=${s}>${s}</option>`)}</select>
+        <button className="btn s r" style=${{ flex: '0 0 50px' }} onClick=${() => confirm('Hapus pesanan?') && api.deleteOrder(o.id)}>🗑</button></div></div>`;
+  })}</div>`;
+}
+
+/* =========================================================
+   7) APLIKASI UTAMA (navigasi sederhana)
+   ========================================================= */
+function AdminSchedule({ api }) {
+  const [pid, setPid] = useState(api.products[0]?.id || '');
+  const [b, setB] = useState({ start: plus(1), end: plus(1), note: '' });
+  const p = api.products.find(x => x.id === pid);
+  if (!p) return html`<div className="empty">Belum ada produk.</div>`;
+  const blocks = api.blocks.filter(x => x.productId === pid);
+  const ords = api.orders.filter(o => o.productId === pid && ACTIVE.includes(o.status));
+  return html`<div>
+    <label>Pilih produk</label><select value=${pid} onChange=${e => setPid(e.target.value)}>${api.products.map(x => html`<option key=${x.id} value=${x.id}>${x.name}</option>`)}</select>
+    <div className="box" style=${{ marginTop: 10 }}><b>Blokir tanggal (servis / libur / dipakai sendiri)</b>
+      <div className="row"><div><label>Mulai</label><input type="date" value=${b.start} onChange=${e => setB({ ...b, start: e.target.value, end: e.target.value > b.end ? e.target.value : b.end })}/></div>
+        <div><label>Selesai</label><input type="date" min=${b.start} value=${b.end} onChange=${e => setB({ ...b, end: e.target.value })}/></div></div>
+      <label>Catatan</label><input value=${b.note} placeholder="mis. Servis sensor" onChange=${e => setB({ ...b, note: e.target.value })}/>
+      <button className="btn" onClick=${() => api.addBlock({ ...b, productId: pid })}>Blokir tanggal</button></div>
+    <h2>Tanggal diblokir</h2>${blocks.length ? blocks.map(x => html`<div className="item" key=${x.id}><div className="g1"><b>${x.start} s/d ${x.end}</b><small>${x.note || '-'}</small></div><button className="btn s r" onClick=${() => api.deleteBlock(x.id)}>🗑</button></div>`) : html`<div className="empty">Tidak ada.</div>`}
+    <h2>Sedang dipesan</h2>${ords.length ? ords.map(o => html`<div className="kv" key=${o.id}><span>${o.start} s/d ${o.end}</span><b>${o.customer}</b></div>`) : html`<div className="empty">Tidak ada.</div>`}</div>`;
+}
+
+function AdminReport({ api }) {
+  const ok = api.orders.filter(o => o.status !== 'Dibatalkan');
+  const income = ok.reduce((s, o) => s + o.paid, 0), bill = ok.reduce((s, o) => s + o.total, 0);
+  const months = {}; ok.forEach(o => { const m = o.start.slice(0, 7); months[m] = (months[m] || 0) + o.paid; });
+  return html`<div><div className="grid">
+    <div className="box"><small>Pendapatan masuk</small><div className="price">${rp(income)}</div></div>
+    <div className="box"><small>Belum dibayar</small><div className="price">${rp(bill - income)}</div></div>
+    <div className="box"><small>Pesanan aktif/selesai</small><div><b>${ok.length}</b></div></div>
+    <div className="box"><small>Dibatalkan</small><div><b>${api.orders.length - ok.length}</b></div></div></div>
+    <h2>Pendapatan per bulan</h2>${Object.keys(months).sort().map(m => html`<div className="kv" key=${m}><span>${m}</span><b>${rp(months[m])}</b></div>`)}
+    <h2>Jumlah per status</h2>${STATUSES.map(s => html`<div className="kv" key=${s}><span>${s}</span><b>${api.orders.filter(o => o.status === s).length}</b></div>`)}</div>`;
+}
+
+function AdminSite({ api }) {
+  const s = api.settings; const set = (k, v) => api.saveSettings({ ...s, [k]: v });
+  return html`<div className="box">
+    <label>Nama website</label><input value=${s.name} onChange=${e => set('name', e.target.value)}/>
+    <label>Slogan</label><input value=${s.tagline} onChange=${e => set('tagline', e.target.value)}/>
+    <label>Nomor WhatsApp / telepon</label><input value=${s.phone} onChange=${e => set('phone', e.target.value)}/>
+    <label>Alamat</label><input value=${s.address} onChange=${e => set('address', e.target.value)}/>
+    <${ImagePicker} label="Logo" max=200 value=${s.logo} onChange=${v => set('logo', v)}/>
+    <${ImagePicker} label="Banner beranda" max=1000 value=${s.banner} onChange=${v => set('banner', v)}/>
+    <div className="warn">Perubahan langsung terlihat di Beranda. Di versi asli, perubahan disimpan permanen.</div></div>`;
+}
+
+function DataStatus({ api }) {
+  if (api.dataStatus === 'ok') return null;
+  if (api.dataStatus === 'loading') return html`<div className="box" style=${{ margin: '12px 16px', textAlign: 'center', color: 'var(--muted)' }}>⏳ Memuat produk...</div>`;
+  return html`<div className="warn" style=${{ margin: '12px 16px' }}>⚠️ Gagal memuat dari database: ${api.dataError}<br/>Sementara menampilkan data demo.<br/><button className="btn s o" style=${{ marginTop: 8 }} onClick=${api.reload}>Coba lagi</button></div>`;
+}
+
+function App() {
+  const api = useRentalApi();
+  const [route, setRoute] = useState({ page: 'home' });
+  const [dates, setDates] = useState({ start: plus(1), end: plus(2) });
+  const go = (page, extra = {}) => { setRoute({ page, ...extra }); window.scrollTo(0, 0); };
+  const open = id => go('detail', { id });
+  const titles = { home: 'RENTALKU', catalog: 'Katalog', detail: 'Detail Produk', admin: 'Admin Dashboard' };
+  return html`<div className="app">
+    <${Top} title=${titles[route.page]} site=${api.settings} onBack=${route.page === 'detail' ? () => go('catalog') : null}/>
+    ${(route.page === 'home' || route.page === 'catalog') && html`<${DataStatus} api=${api}/>`}
+    ${route.page === 'home' && html`<${Home} api=${api} dates=${dates} setDates=${setDates} go=${go} open=${open}/>`}
+    ${route.page === 'catalog' && html`<${Catalog} key=${route.cat || 'all'} api=${api} open=${open} initCat=${route.cat} dates=${dates} setDates=${setDates}/>`}
+    ${route.page === 'detail' && html`<${Detail} api=${api} id=${route.id} dates=${dates} setDates=${setDates}/>`}
+    ${route.page === 'admin' && html`<${Admin} api=${api}/>`}
+    <${Nav} page=${route.page === 'detail' ? 'catalog' : route.page} go=${go}/></div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
+</body>
+</html>
